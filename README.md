@@ -8,6 +8,7 @@ For each book it reports whether the audiobook was found, its series, the langua
 | File                | What it is                                                       |
 | ------------------- | ---------------------------------------------------------------- |
 | `storytel_check.py` | The script                                                       |
+| `web.py`            | A small local website for checking one book                      |
 | `books.csv`         | Your list of books. The results are added to it as extra columns |
 
 ## Requirements
@@ -27,6 +28,17 @@ If `python` is not recognised, use `python3` (Mac/Linux) or `py` (Windows).
 ```
 python storytel_check.py "Katabasis" --author "R.F. Kuang"
 ```
+
+### Use the website
+
+```
+python web.py
+```
+
+Then open http://localhost:8000, type a title and author, and click Check. Press Ctrl+C in the terminal to stop it.
+Only your own computer can open the page. To open it from your phone or another computer, run `python web.py --network` and open the address it prints. The other device must be on the same home network, by Wi-Fi or cable. Anyone on that network can then open the page, so use it only at home.
+
+Use `--port 9000` for another port, or `--locale sv` for another Storytel site.
 
 ### Check the whole list
 
