@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Storytel audiobook checker</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <h1>Is it an audiobook on Storytel?</h1>
+    <form id="form">
+      <label for="books">Your books</label>
+      <p id="hint">
+        One book per line, up to 50: title - author. The author is optional, but
+        gives better results.
+      </p>
+      <textarea
+        id="books"
+        name="books"
+        rows="8"
+        required
+        aria-describedby="hint"
+        placeholder="Katabasis - R.F. Kuang&#10;Once, Again, Always - Amanda Gayle"
+      ></textarea>
+      <label for="lang">Audiobook language</label>
+      <select id="lang" name="lang">
+        <option value="">Any</option>
+        <option value="en">English</option>
+        <option value="nl">Dutch</option>
+        <option value="tr">Turkish</option>
+      </select>
+      <button>Check</button>
+    </form>
+    <p id="status" role="status"></p>
+    <table id="results" hidden>
+      <thead>
+        <tr>
+          <th>Your book</th>
+          <th>Audiobook</th>
+          <th>Match on Storytel</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </body>
+</html>
