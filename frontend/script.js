@@ -10,14 +10,34 @@ const statusText = document.getElementById("status");
 const table = document.getElementById("results");
 const rows = table.querySelector("tbody");
 const button = form.querySelector("button");
+const input = form.elements.books;
 
-// "Title - Author" -> { title, author }. The last " - " is the separator,
-// so a title may contain one too. Without " - " the whole line is the title.
-function parseLine(line) {
-  const match = line.match(/^(.+)\s[-–—]\s+(.+)$/);
-  return match
-    ? { title: match[1].trim(), author: match[2].trim() }
-    : { title: line, author: "" };
+// The box starts as one line and grows when a list is pasted
+input.addEventListener("input", () => {
+  input.style.height = "auto";
+  input.style.height = `${input.scrollHeight + 2}px`;
+});
+
+// Enter starts the check, Shift+Enter adds a line
+input.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+  event.preventDefault();
+  if (!button.disabled) form.requestSubmit();
+});
+
+// The ways to read a line as title and author, most likely first.
+// " - " and a double space are clear separators. " by " and "," can also be
+// part of a title ("Tempted by the Devil"), so those get more than one try.
+function readings(line) {
+  const clear =
+    line.match(/^(.+)\s[-–—]\s+(.+)$/) || line.match(/^(.+?)(?:\t|\s{2,})(.+)$/);
+  if (clear) return [{ title: clear[1].trim(), author: clear[2].trim() }];
+
+  return [line.match(/^(.+)\sby\s+(.+)$/i), line.match(/^(.+),\s*(.+)$/)]
+    .filter(Boolean)
+    .map((match) => ({ title: match[1].trim(), author: match[2].trim() }))
+    .sort((a, b) => b.title.length - a.title.length)
+    .concat({ title: line, author: "" });
 }
 
 async function checkBook(book, lang) {
@@ -25,6 +45,15 @@ async function checkBook(book, lang) {
   const response = await fetch(`${API}/check?${query}`);
   if (!response.ok) throw new Error("The check failed");
   return response.json();
+}
+
+async function checkLine(line, lang) {
+  let result;
+  for (const book of readings(line)) {
+    result = await checkBook(book, lang);
+    if (result.status === "found") break;
+  }
+  return result;
 }
 
 function addRow(line) {
@@ -58,12 +87,12 @@ function showResult(row, result) {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const lines = form.elements.books.value
+  const lines = input.value
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
   if (lines.length === 0) {
-    statusText.textContent = "Enter at least one book.";
+    statusText.textContent = "Enter a book.";
     return;
   }
   if (lines.length > MAX_BOOKS) {
@@ -82,7 +111,7 @@ form.addEventListener("submit", async (event) => {
     statusText.textContent = `Checking ${index + 1} of ${lines.length}…`;
     const row = addRow(line);
     try {
-      const result = await checkBook(parseLine(line), lang);
+      const result = await checkLine(line, lang);
       if (result.status === "found") found++;
       showResult(row, result);
     } catch {

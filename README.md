@@ -4,25 +4,33 @@ Find out which books are available as audiobooks on Storytel.
 
 ## How to use it
 
-1. Open the website. It isn't online yet, so for now [run it on your own computer](#run-the-website-on-your-computer).
-2. Paste one book or a whole list, with one book per line:
+1. Open **https://simgeekiz.github.io/storytel-checker/**
+2. Type a book and its author, for example `Katabasis - R.F. Kuang`.
+3. Choose the audiobook language. It starts on English.
+4. Click **Check** or press Enter.
 
-   ```
-   Katabasis - R.F. Kuang
-   Once, Again, Always - Amanda Gayle
-   Swordheart
-   ```
+You see whether the audiobook was found, with its language and a link to it. The first search can take about a minute if the site hasn't been used for a while.
 
-3. Choose a language if you want, and click **Check**.
+You can write a book in any of these ways:
 
-Put ` - ` between the title and the author. The author is optional, but gives better results. You can check up to 50 books at a time, and each takes about 2 seconds.
+```
+Katabasis - R.F. Kuang
+Katabasis by R.F. Kuang
+Katabasis, R.F. Kuang
+Katabasis  R.F. Kuang
+```
 
-For every book you see whether the audiobook was found, with its language and a link to it.
+The last one has two spaces before the author. ` - ` is the most reliable, because a title can also contain a comma or "by". The author is optional, but gives better results.
+
+### Check several books
+
+Paste a list with one book per line, up to 50. Shift+Enter adds a line by hand. Each book takes about 2 seconds, or a little longer if it isn't found.
 
 ## Good to know
 
 - Books that Storytel only has as an e-book count as not found.
 - **Check the matched title and author.** A match can be a summary, another edition or, if you gave no author, a different book.
+- **Not found in English?** The audiobook may exist in another language, so try **Any**.
 - **Translated books** are only found if you search for the title used in that language.
 - **Books with several authors** are only found if Storytel lists all of them. If a book is not found, try one author.
 - The search uses the Dutch Storytel site. Other countries can have different books.
@@ -39,9 +47,11 @@ The rest of this page is for running or changing the project yourself.
 | `frontend/index.html`       | The page: text box, language menu and results                            |
 | `frontend/style.css`        | How the page looks                                                       |
 | `frontend/script.js`        | Sends each book to the backend and shows the answers                     |
+| `frontend/favicon.svg`      | The icon in the browser tab                                              |
 | `backend/main.py`           | The FastAPI backend that the page asks                                   |
 | `backend/storytel_check.py` | Searches Storytel and picks the best match                               |
 | `backend/requirements.txt`  | The packages the backend needs                                           |
+| `.github/workflows/pages.yml` | Publishes the page to GitHub Pages                                     |
 
 The `local` branch has an older, simpler version that needs no extra packages and can check a CSV file.
 
@@ -81,9 +91,24 @@ Then open http://localhost:5500. Use `localhost`, not `127.0.0.1`, because the b
 
 To try the backend without the page, open http://localhost:8000/docs.
 
+### How it is put online
+
+| Part        | Where         | Updates when you push a change in | Setting                                                                    |
+| ----------- | ------------- | --------------------------------- | -------------------------------------------------------------------------- |
+| `backend/`  | Render        | `backend/`                        | `ALLOWED_ORIGINS`: the page's address, without a path or a `/` at the end |
+| `frontend/` | GitHub Pages  | `frontend/`                       | `API_URL`, a repository secret: the backend's address                     |
+
+On Render, the root directory is `backend` and the start command is:
+
+```
+uvicorn main:app --host 0.0.0.0 --port $PORT
+```
+
+To see whether the backend is running, open its address with `/health` at the end.
+
 ### How the code works
 
-For the website, `script.js` splits the text into lines and each line into title and author at the last ` - `. It sends one book at a time to `/check` in `main.py`, which calls `check()` and returns the result as JSON. Searches run one at a time, at least 2 seconds apart.
+For the website, `script.js` splits the text into lines and each line into title and author. A comma or "by" can also be part of the title, so if such a book is not found, it tries the other ways to read the line. It sends one book at a time to `/check` in `main.py`, which calls `check()` and returns the result as JSON. Searches run one at a time, at least 2 seconds apart.
 
 In `storytel_check.py`:
 
