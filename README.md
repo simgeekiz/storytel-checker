@@ -47,6 +47,7 @@ The rest of this page is for running or changing the project yourself.
 | `frontend/index.html`       | The page: text box, language menu and results                            |
 | `frontend/style.css`        | How the page looks                                                       |
 | `frontend/script.js`        | Sends each book to the backend and shows the answers                     |
+| `frontend/theme.js`         | Switches between light and dark, and remembers the choice                |
 | `frontend/favicon.svg`      | The icon in the browser tab                                              |
 | `backend/main.py`           | The FastAPI backend that the page asks                                   |
 | `backend/storytel_check.py` | Searches Storytel and picks the best match                               |

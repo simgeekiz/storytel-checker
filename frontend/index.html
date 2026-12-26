@@ -6,11 +6,19 @@
     <title>Storytel audiobook checker</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
+    <script src="theme.js"></script>
     <script src="script.js" defer></script>
   </head>
   <body>
-    <h1>Is it an audiobook on Storytel?</h1>
-    <form id="form">
+    <header>
+      <img src="favicon.svg" alt="" />
+      <div>
+        <h1>Is it an audiobook on Storytel?</h1>
+        <p>Type a book and see if you can listen to it.</p>
+      </div>
+      <button id="theme" type="button"></button>
+    </header>
+    <form id="form" class="card">
       <label for="books">Your book</label>
       <textarea
         id="books"
@@ -30,15 +38,24 @@
       <button>Check</button>
     </form>
     <p id="status" role="status"></p>
-    <table id="results" hidden>
-      <thead>
-        <tr>
-          <th>Your book</th>
-          <th>Audiobook</th>
-          <th>Match on Storytel</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
+    <section id="results" class="card" hidden>
+      <table>
+        <thead>
+          <tr>
+            <th>Your book</th>
+            <th>Audiobook</th>
+            <th>Match on Storytel</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <footer>
+      <p>
+        Made with <span class="heart" role="img" aria-label="love">♥&#xFE0E;</span>
+        for book lovers by Simge Ekiz
+      </p>
+      <p>© 2026 Simge Ekiz · Personal project, not connected to Storytel</p>
+    </footer>
   </body>
 </html>

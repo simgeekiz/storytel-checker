@@ -7,8 +7,8 @@ const MAX_BOOKS = 50;
 
 const form = document.getElementById("form");
 const statusText = document.getElementById("status");
-const table = document.getElementById("results");
-const rows = table.querySelector("tbody");
+const results = document.getElementById("results");
+const rows = results.querySelector("tbody");
 const button = form.querySelector("button");
 const input = form.elements.books;
 
@@ -64,13 +64,20 @@ function addRow(line) {
   return row;
 }
 
+function showBadge(row, text, kind) {
+  const badge = document.createElement("span");
+  badge.className = `badge ${kind}`;
+  badge.textContent = text;
+  row.cells[1].replaceChildren(badge);
+}
+
 function showResult(row, result) {
-  const [, answer, match] = row.cells;
   if (result.status !== "found") {
-    answer.textContent = "❌ Not found";
+    showBadge(row, "Not found", "missing");
     return;
   }
-  answer.textContent = "✅ Found";
+  showBadge(row, "Found", "found");
+  const match = row.cells[2];
   const text = `${result.found_title} by ${result.found_author}`;
   if (result.url.startsWith("https://")) {
     const link = document.createElement("a");
@@ -104,7 +111,7 @@ form.addEventListener("submit", async (event) => {
   let found = 0;
   let failed = 0;
   rows.replaceChildren();
-  table.hidden = false;
+  results.hidden = false;
   button.disabled = true;
   // One at a time: the backend waits 2 seconds between searches
   for (const [index, line] of lines.entries()) {
@@ -116,7 +123,7 @@ form.addEventListener("submit", async (event) => {
       showResult(row, result);
     } catch {
       failed++;
-      row.cells[1].textContent = "⚠️ Check failed";
+      showBadge(row, "Check failed", "failed");
     }
   }
   statusText.textContent = `Done: ${found} of ${lines.length} found.`;
