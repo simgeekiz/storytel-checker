@@ -43,7 +43,8 @@ function readings(line) {
 async function checkBook(book, lang) {
   const query = new URLSearchParams({ ...book, lang });
   const response = await fetch(`${API}/check?${query}`);
-  if (!response.ok) throw new Error("The check failed");
+  if (response.status === 429) throw new Error("Too many searches");
+  if (!response.ok) throw new Error("Check failed");
   return response.json();
 }
 
@@ -121,9 +122,10 @@ form.addEventListener("submit", async (event) => {
       const result = await checkLine(line, lang);
       if (result.status === "found") found++;
       showResult(row, result);
-    } catch {
+    } catch (error) {
       failed++;
-      showBadge(row, "Check failed", "failed");
+      const limited = error.message === "Too many searches";
+      showBadge(row, limited ? "Too many searches" : "Check failed", "failed");
     }
   }
   statusText.textContent = `Done: ${found} of ${lines.length} found.`;
