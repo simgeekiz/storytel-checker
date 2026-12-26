@@ -1,7 +1,8 @@
+// GitHub fills in __API_URL__ when it publishes the page (see pages.yml)
 const API =
   location.hostname === "localhost"
     ? "http://localhost:8000"
-    : "https://YOUR-APP.onrender.com";
+    : "__API_URL__";
 const MAX_BOOKS = 50;
 
 const form = document.getElementById("form");

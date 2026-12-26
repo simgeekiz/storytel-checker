@@ -1,3 +1,4 @@
+import os
 import threading
 import time
 
@@ -6,16 +7,24 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from storytel_check import DELAY, check
 
+# Websites that may read the answers, separated by commas
+ALLOWED_ORIGINS = os.environ.get("ALLOWED_ORIGINS", "http://localhost:5500").split(",")
+
 app = FastAPI(title="Storytel checker")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5500"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_methods=["GET"],
 )
 
 lock = threading.Lock()
 last_search = 0.0
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
 
 @app.get("/check")
